@@ -5,8 +5,9 @@ using static SwiftlyS2.API.Scripting.Events;
 
 namespace ZombieSwiftly.Core;
 
-public class EventHandler : IEventHandler
+public class EventHandler(IInfection infect) : IEventHandler
 {
+    private readonly IInfection _infect = infect;
     public void EventInit()
     {
         AddEventHandler("OnClientPutInServer", OnClientPutInServer);
@@ -14,6 +15,7 @@ public class EventHandler : IEventHandler
 
         AddEventHandler("OnClientCommand", OnClientCommand);
         AddEventHandler("round_start", RoundStart);
+        AddEventHandler("round_prestart", RoundPrestart);
         AddEventHandler("round_end", RoundEnd);
         AddEventHandler("round_freeze_end", RoundFreezeEnd);
         AddEventHandler("player_death", PlayerDeath);
@@ -66,6 +68,21 @@ public class EventHandler : IEventHandler
         return EventResult.Continue;
     }
 
+    EventResult RoundPrestart(Event @e)
+    {
+        for (int i = 0; i < PlayerManager.GetPlayerCap(); i++)
+        {
+            var player = Generic.GetPlayer(i);
+
+            if (player == null)
+                continue;
+
+            Players.PlayerDatas[i].IsZombie = false;
+            player.SwitchTeam(Team.CT);
+        }
+        return EventResult.Continue;
+    }
+
     EventResult RoundEnd(Event @e)
     {
         return EventResult.Continue;
@@ -73,6 +90,7 @@ public class EventHandler : IEventHandler
 
     EventResult RoundFreezeEnd(Event @e)
     {
+        // initialize infection.
         return EventResult.Continue;
     }
 
@@ -92,6 +110,7 @@ public class EventHandler : IEventHandler
         {
             Players.PlayerDatas[player.GetSlot()].IsZombie = true; // Convert player to zombie
             PlayerManager.SendMsg(MessageType.Chat, $"{player.CCSPlayerController().PlayerName} has been turned into a zombie!");
+            _infect.InfectClient(player, attacker);
         }
 
         return EventResult.Continue;

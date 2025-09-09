@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="SwiftlyS2" Version="2.0.3" />
+    <PackageReference Include="SwiftlyS2" Version="2.0.12" />
   </ItemGroup>
 
 </Project>
